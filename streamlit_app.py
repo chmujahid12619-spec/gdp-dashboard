@@ -33,6 +33,19 @@ DATA_FILE = Path(__file__).parent / "data" / "gdp_data.csv"
 YEARS = [str(year) for year in range(1960, 2023)]
 
 
+def csv_safe_export(frame: pd.DataFrame) -> pd.DataFrame:
+    """Neutralize spreadsheet formula prefixes in exported text cells."""
+    safe = frame.copy()
+    text_columns = safe.select_dtypes(include=["object", "string"]).columns
+    for column in text_columns:
+        safe[column] = safe[column].map(
+            lambda value: "'" + value
+            if isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@"))
+            else value
+        )
+    return safe
+
+
 @st.cache_data
 def get_gdp_data(file_path: str, modified_time: float) -> pd.DataFrame:
     """Load and reshape the bundled World Bank CSV."""
@@ -84,7 +97,7 @@ filtered = gdp_df[
 st.subheader("GDP over time (" + str(from_year) + "–" + str(to_year) + ")")
 st.download_button(
     "Export selected GDP observations (CSV)",
-    data=filtered.to_csv(index=False).encode("utf-8-sig"),
+    data=csv_safe_export(filtered).to_csv(index=False).encode("utf-8-sig"),
     file_name="gdp-selected-observations.csv",
     mime="text/csv",
     disabled=filtered.empty,
@@ -172,7 +185,7 @@ else:
     )
     st.download_button(
         "Export GDP comparison and growth table (CSV)",
-        data=growth_df.to_csv(index=False).encode("utf-8-sig"),
+        data=csv_safe_export(growth_df).to_csv(index=False).encode("utf-8-sig"),
         file_name="gdp-growth-comparison.csv",
         mime="text/csv",
     )
