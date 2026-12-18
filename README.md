@@ -7,6 +7,7 @@ An interactive Streamlit dashboard for exploring the World Bank GDP (current US$
 - Select multiple countries/economies.
 - Compare available GDP observations over time.
 - Show each selected economy's latest available observation within the selected range.
+- Export the selected countries and year range as CSV.
 - Handle missing observations without inventing values.
 
 ## Data
