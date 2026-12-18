@@ -63,6 +63,14 @@ filtered = gdp_df[
 ].copy()
 
 st.subheader("GDP over time (" + str(from_year) + "–" + str(to_year) + ")")
+st.download_button(
+    "Export selected GDP observations (CSV)",
+    data=filtered.to_csv(index=False).encode("utf-8-sig"),
+    file_name="gdp-selected-observations.csv",
+    mime="text/csv",
+    disabled=filtered.empty,
+    help="Downloads only the selected countries and year range.",
+)
 if filtered.empty:
     st.warning("No GDP observations are available for the selected countries and years.")
 else:
