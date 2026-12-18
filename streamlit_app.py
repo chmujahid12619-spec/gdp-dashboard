@@ -3,8 +3,27 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-st.set_page_config(page_title="GDP dashboard", page_icon="🌍", layout="wide")
-st.title("World GDP dashboard")
+st.set_page_config(page_title="World GDP | Economic Intelligence", page_icon="🌍", layout="wide")
+st.markdown("""
+<style>
+:root{color-scheme:dark}
+.stApp{background:linear-gradient(180deg,#101713 0%,#151c18 52%,#101713 100%);color:#edf1e9}
+[data-testid="stHeader"]{background:rgba(16,23,19,.9)}
+.block-container{max-width:1480px;padding-top:2rem;padding-bottom:3rem}
+h1,h2,h3{color:#f0eee5!important;letter-spacing:-.025em}
+[data-testid="stMetric"]{background:#1b251e;border:1px solid #3b4a3d;border-radius:14px;padding:16px 18px}
+[data-testid="stMetricLabel"]{color:#b8c4b7}
+[data-testid="stMetricValue"]{color:#e6cf98}
+[data-testid="stDataFrame"],[data-testid="stTable"]{border:1px solid #3b4a3d;border-radius:12px;overflow:hidden}
+.stDownloadButton>button{border:1px solid #b99b5b;background:#d8bd83;color:#172018;border-radius:9px;font-weight:700}
+.stDownloadButton>button:hover{border-color:#f0dca7;background:#ead6a6;color:#101810}
+[data-baseweb="slider"] [role="slider"]{background:#e1c88f}
+hr{border-color:#39463b}
+.stCaption{color:#aab7a8}
+</style>
+""",unsafe_allow_html=True)
+st.title("World GDP Dashboard")
+
 st.caption(
     "Explore the World Bank GDP (current US$) dataset bundled with this repository. "
     "The included CSV covers 1960–2022; missing observations are not estimated."
