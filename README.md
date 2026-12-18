@@ -11,6 +11,7 @@ An interactive Streamlit dashboard for exploring the World Bank GDP (current US$
 - Rank the selected economies by latest available GDP in the chosen period.
 - Compare latest observed year-over-year nominal change and period CAGR where valid.
 - Export the GDP comparison table as CSV.
+- Neutralize spreadsheet formula-like prefixes in text cells of both CSV exports without altering the displayed analysis data.
 - Handle missing observations without inventing values.
 
 ## Data
