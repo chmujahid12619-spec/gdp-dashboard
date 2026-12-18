@@ -8,6 +8,9 @@ An interactive Streamlit dashboard for exploring the World Bank GDP (current US$
 - Compare available GDP observations over time.
 - Show each selected economy's latest available observation within the selected range.
 - Export the selected countries and year range as CSV.
+- Rank the selected economies by latest available GDP in the chosen period.
+- Compare latest observed year-over-year nominal change and period CAGR where valid.
+- Export the GDP comparison table as CSV.
 - Handle missing observations without inventing values.
 
 ## Data
@@ -25,8 +28,9 @@ On Windows, activate the environment with `.venv\\Scripts\\activate`.
 
 ## Limitations
 - No live refresh, forecasting, inflation adjustment, purchasing-power-parity conversion or per-capita calculation.
+- Growth rates are nominal current-US-dollar comparisons; they are not inflation-adjusted real growth rates. Missing years are not interpolated.
 - Values are nominal current US dollars and should not be interpreted as real GDP growth without accounting for price and exchange-rate changes.
-- The CSV includes regional aggregates as well as individual economies.
+- The CSV includes regional aggregates as well as individual economies. Avoid selecting an aggregate together with its member economies when interpreting totals, because those series overlap.
 
 ## Attribution
 Review the dataset's source metadata and license before redistributing it.
