@@ -118,6 +118,66 @@ else:
         use_container_width=True, hide_index=True,
     )
 
+st.subheader("Nominal GDP growth and comparison")
+growth_rows = []
+for code, group in filtered.sort_values("Year").groupby("Country Code"):
+    group = group.dropna(subset=["GDP", "Year"]).sort_values("Year")
+    if group.empty:
+        continue
+    first = group.iloc[0]
+    last = group.iloc[-1]
+    span = int(last["Year"] - first["Year"])
+    cagr = ((float(last["GDP"]) / float(first["GDP"])) ** (1 / span) - 1) * 100 if span > 0 and float(first["GDP"]) > 0 and float(last["GDP"]) >= 0 else None
+    annual = group["GDP"].pct_change(fill_method=None) * 100
+    last_yoy = annual.iloc[-1] if len(annual) > 1 else None
+    growth_rows.append({
+        "Country / economy": str(last["Country Name"]),
+        "Code": str(code),
+        "First year": int(first["Year"]),
+        "First GDP (US$)": float(first["GDP"]),
+        "Latest year": int(last["Year"]),
+        "Latest GDP (US$)": float(last["GDP"]),
+        "Latest YoY change (%)": None if pd.isna(last_yoy) else float(last_yoy),
+        "Nominal CAGR (%)": cagr,
+        "Observed years": int(len(group)),
+    })
+
+growth_df = pd.DataFrame(growth_rows)
+if growth_df.empty:
+    st.info("No comparable GDP observations are available for the selected range.")
+else:
+    growth_df = growth_df.sort_values("Latest GDP (US$)", ascending=False)
+    top_ten = growth_df.head(10)
+    left, right = st.columns(2)
+    with left:
+        st.markdown("**Largest economies by latest available observation**")
+        st.bar_chart(top_ten, x="Country / economy", y="Latest GDP (US$)")
+    with right:
+        st.markdown("**Nominal compound annual growth rate**")
+        cagr_view = growth_df.dropna(subset=["Nominal CAGR (%)"]).sort_values("Nominal CAGR (%)", ascending=False).head(10)
+        if cagr_view.empty:
+            st.info("At least two positive-start observations are required for CAGR.")
+        else:
+            st.bar_chart(cagr_view, x="Country / economy", y="Nominal CAGR (%)")
+    st.dataframe(
+        growth_df,
+        use_container_width=True,
+        hide_index=True,
+        column_config={
+            "First GDP (US$)": st.column_config.NumberColumn(format="$%.0f"),
+            "Latest GDP (US$)": st.column_config.NumberColumn(format="$%.0f"),
+            "Latest YoY change (%)": st.column_config.NumberColumn(format="%.2f%%"),
+            "Nominal CAGR (%)": st.column_config.NumberColumn(format="%.2f%%"),
+        },
+    )
+    st.download_button(
+        "Export GDP comparison and growth table (CSV)",
+        data=growth_df.to_csv(index=False).encode("utf-8-sig"),
+        file_name="gdp-growth-comparison.csv",
+        mime="text/csv",
+    )
+    st.caption("YoY change compares adjacent observed years in the filtered series. CAGR uses the first and latest available observations in the selected range; gaps are not interpolated.")
+
 st.caption(
     "Source: World Bank GDP (current US$), indicator NY.GDP.MKTP.CD, as distributed in the "
     "repository CSV. Values may be missing for some economies or years. This dashboard does "
