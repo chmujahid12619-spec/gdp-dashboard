@@ -1,151 +1,98 @@
-import streamlit as st
-import pandas as pd
-import math
 from pathlib import Path
 
-# Set the title and favicon that appear in the Browser's tab bar.
-st.set_page_config(
-    page_title='GDP dashboard',
-    page_icon=':earth_americas:', # This is an emoji shortcode. Could be a URL too.
+import pandas as pd
+import streamlit as st
+
+st.set_page_config(page_title="GDP dashboard", page_icon="🌍", layout="wide")
+st.title("World GDP dashboard")
+st.caption(
+    "Explore the World Bank GDP (current US$) dataset bundled with this repository. "
+    "The included CSV covers 1960–2022; missing observations are not estimated."
 )
 
-# -----------------------------------------------------------------------------
-# Declare some useful functions.
+DATA_FILE = Path(__file__).parent / "data" / "gdp_data.csv"
+YEARS = [str(year) for year in range(1960, 2023)]
+
 
 @st.cache_data
-def get_gdp_data():
-    """Grab GDP data from a CSV file.
+def get_gdp_data(file_path: str, modified_time: float) -> pd.DataFrame:
+    """Load and reshape the bundled World Bank CSV."""
+    raw = pd.read_csv(file_path)
+    required = {"Country Name", "Country Code", *YEARS}
+    missing = required.difference(raw.columns)
+    if missing:
+        raise ValueError("GDP dataset is missing required columns: " + ", ".join(sorted(missing)))
+    data = raw.melt(
+        id_vars=["Country Name", "Country Code"],
+        value_vars=YEARS,
+        var_name="Year",
+        value_name="GDP",
+    )
+    data["Year"] = pd.to_numeric(data["Year"], errors="coerce").astype("Int64")
+    data["GDP"] = pd.to_numeric(data["GDP"], errors="coerce")
+    data = data.dropna(subset=["Country Name", "Country Code", "Year", "GDP"])
+    return data[data["GDP"] >= 0].copy()
 
-    This uses caching to avoid having to read the file every time. If we were
-    reading from an HTTP endpoint instead of a file, it's a good idea to set
-    a maximum age to the cache with the TTL argument: @st.cache_data(ttl='1d')
-    """
 
-    # Instead of a CSV on disk, you could read from an HTTP endpoint here too.
-    DATA_FILENAME = Path(__file__).parent/'data/gdp_data.csv'
-    raw_gdp_df = pd.read_csv(DATA_FILENAME)
+try:
+    gdp_df = get_gdp_data(str(DATA_FILE), DATA_FILE.stat().st_mtime)
+except (OSError, ValueError, pd.errors.ParserError) as exc:
+    st.error("Could not load the GDP dataset: " + str(exc))
+    st.stop()
 
-    MIN_YEAR = 1960
-    MAX_YEAR = 2022
+if gdp_df.empty:
+    st.warning("The bundled dataset contains no usable GDP observations.")
+    st.stop()
 
-    # The data above has columns like:
-    # - Country Name
-    # - Country Code
-    # - [Stuff I don't care about]
-    # - GDP for 1960
-    # - GDP for 1961
-    # - GDP for 1962
-    # - ...
-    # - GDP for 2022
-    #
-    # ...but I want this instead:
-    # - Country Name
-    # - Country Code
-    # - Year
-    # - GDP
-    #
-    # So let's pivot all those year-columns into two: Year and GDP
-    gdp_df = raw_gdp_df.melt(
-        ['Country Code'],
-        [str(x) for x in range(MIN_YEAR, MAX_YEAR + 1)],
-        'Year',
-        'GDP',
+min_year, max_year = int(gdp_df["Year"].min()), int(gdp_df["Year"].max())
+from_year, to_year = st.slider("Select year range", min_value=min_year, max_value=max_year, value=(min_year, max_year))
+
+country_options = gdp_df[["Country Code", "Country Name"]].drop_duplicates().sort_values("Country Name")
+country_labels = dict(zip(country_options["Country Code"], country_options["Country Name"]))
+defaults = [code for code in ["DEU", "FRA", "GBR", "BRA", "MEX", "JPN"] if code in country_labels]
+selected_codes = st.multiselect(
+    "Countries / economies", options=list(country_labels), default=defaults,
+    format_func=lambda code: country_labels[code] + " (" + code + ")",
+)
+if not selected_codes:
+    st.info("Select at least one country or economy to display the charts.")
+    st.stop()
+
+filtered = gdp_df[
+    gdp_df["Country Code"].isin(selected_codes) & gdp_df["Year"].between(from_year, to_year)
+].copy()
+
+st.subheader("GDP over time (" + str(from_year) + "–" + str(to_year) + ")")
+if filtered.empty:
+    st.warning("No GDP observations are available for the selected countries and years.")
+else:
+    st.line_chart(filtered, x="Year", y="GDP", color="Country Name", y_label="GDP (current US$)")
+
+st.subheader("Latest available GDP within the selected range")
+latest_rows = (
+    filtered.sort_values("Year").groupby("Country Code", as_index=False).tail(1).sort_values("GDP", ascending=False)
+)
+if latest_rows.empty:
+    st.info("No values are available for the current selection.")
+else:
+    cols = st.columns(3)
+    for index, row in enumerate(latest_rows.itertuples(index=False)):
+        with cols[index % len(cols)]:
+            st.metric(
+                label=str(row[0]) + " — " + str(row[1]),
+                value="$" + format(row.GDP, ",.0f"),
+                delta="Latest year: " + str(int(row.Year)),
+                delta_color="off",
+            )
+    st.dataframe(
+        latest_rows[["Country Name", "Country Code", "Year", "GDP"]].rename(
+            columns={"Year": "Latest year", "GDP": "GDP (current US$)"}
+        ),
+        use_container_width=True, hide_index=True,
     )
 
-    # Convert years from string to integers
-    gdp_df['Year'] = pd.to_numeric(gdp_df['Year'])
-
-    return gdp_df
-
-gdp_df = get_gdp_data()
-
-# -----------------------------------------------------------------------------
-# Draw the actual page
-
-# Set the title that appears at the top of the page.
-'''
-# :earth_americas: GDP dashboard
-
-Browse GDP data from the [World Bank Open Data](https://data.worldbank.org/) website. As you'll
-notice, the data only goes to 2022 right now, and datapoints for certain years are often missing.
-But it's otherwise a great (and did I mention _free_?) source of data.
-'''
-
-# Add some spacing
-''
-''
-
-min_value = gdp_df['Year'].min()
-max_value = gdp_df['Year'].max()
-
-from_year, to_year = st.slider(
-    'Which years are you interested in?',
-    min_value=min_value,
-    max_value=max_value,
-    value=[min_value, max_value])
-
-countries = gdp_df['Country Code'].unique()
-
-if not len(countries):
-    st.warning("Select at least one country")
-
-selected_countries = st.multiselect(
-    'Which countries would you like to view?',
-    countries,
-    ['DEU', 'FRA', 'GBR', 'BRA', 'MEX', 'JPN'])
-
-''
-''
-''
-
-# Filter the data
-filtered_gdp_df = gdp_df[
-    (gdp_df['Country Code'].isin(selected_countries))
-    & (gdp_df['Year'] <= to_year)
-    & (from_year <= gdp_df['Year'])
-]
-
-st.header('GDP over time', divider='gray')
-
-''
-
-st.line_chart(
-    filtered_gdp_df,
-    x='Year',
-    y='GDP',
-    color='Country Code',
+st.caption(
+    "Source: World Bank GDP (current US$), indicator NY.GDP.MKTP.CD, as distributed in the "
+    "repository CSV. Values may be missing for some economies or years. This dashboard does "
+    "not fetch live data or forecast GDP."
 )
-
-''
-''
-
-
-first_year = gdp_df[gdp_df['Year'] == from_year]
-last_year = gdp_df[gdp_df['Year'] == to_year]
-
-st.header(f'GDP in {to_year}', divider='gray')
-
-''
-
-cols = st.columns(4)
-
-for i, country in enumerate(selected_countries):
-    col = cols[i % len(cols)]
-
-    with col:
-        first_gdp = first_year[first_year['Country Code'] == country]['GDP'].iat[0] / 1000000000
-        last_gdp = last_year[last_year['Country Code'] == country]['GDP'].iat[0] / 1000000000
-
-        if math.isnan(first_gdp):
-            growth = 'n/a'
-            delta_color = 'off'
-        else:
-            growth = f'{last_gdp / first_gdp:,.2f}x'
-            delta_color = 'normal'
-
-        st.metric(
-            label=f'{country} GDP',
-            value=f'{last_gdp:,.0f}B',
-            delta=growth,
-            delta_color=delta_color
-        )
