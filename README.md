@@ -1,19 +1,31 @@
-# :earth_americas: GDP dashboard template
+# World GDP Dashboard
 
-A simple Streamlit app showing the GDP of different countries in the world.
+An interactive Streamlit dashboard for exploring the World Bank GDP (current US$) dataset bundled in `data/gdp_data.csv`.
 
-[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://gdp-dashboard-template.streamlit.app/)
+## Features
+- Select a year range from the years available in the CSV (1960–2022).
+- Select multiple countries/economies.
+- Compare available GDP observations over time.
+- Show each selected economy's latest available observation within the selected range.
+- Handle missing observations without inventing values.
 
-### How to run it on your own machine
+## Data
+The bundled CSV uses the World Bank indicator **GDP (current US$)**, code `NY.GDP.MKTP.CD`. It is a static repository dataset, not a live API feed. Its latest included year is 2022. Some observations are missing; the app omits missing values rather than estimating them.
 
-1. Install the requirements
+## Run locally
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+streamlit run streamlit_app.py
+```
 
-   ```
-   $ pip install -r requirements.txt
-   ```
+On Windows, activate the environment with `.venv\\Scripts\\activate`.
 
-2. Run the app
+## Limitations
+- No live refresh, forecasting, inflation adjustment, purchasing-power-parity conversion or per-capita calculation.
+- Values are nominal current US dollars and should not be interpreted as real GDP growth without accounting for price and exchange-rate changes.
+- The CSV includes regional aggregates as well as individual economies.
 
-   ```
-   $ streamlit run streamlit_app.py
-   ```
+## Attribution
+Review the dataset's source metadata and license before redistributing it.
