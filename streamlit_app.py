@@ -35,6 +35,8 @@ YEARS = [str(year) for year in range(1960, 2023)]
 
 from gdp_core import YEARS, csv_safe_export, get_gdp_data
 
+get_gdp_data = st.cache_data(get_gdp_data)
+
 try:
     gdp_df = get_gdp_data(str(DATA_FILE), DATA_FILE.stat().st_mtime)
 except (OSError, ValueError, pd.errors.ParserError) as exc:
