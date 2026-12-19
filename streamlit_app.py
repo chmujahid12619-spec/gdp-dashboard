@@ -33,7 +33,7 @@ DATA_FILE = Path(__file__).parent / "data" / "gdp_data.csv"
 YEARS = [str(year) for year in range(1960, 2023)]
 
 
-from gdp_core import YEARS, csv_safe_export, get_gdp_data
+from gdp_core import YEARS, csv_safe_export, get_gdp_data, latest_yoy_change
 
 get_gdp_data = st.cache_data(get_gdp_data)
 
@@ -112,8 +112,7 @@ for code, group in filtered.sort_values("Year").groupby("Country Code"):
     last = group.iloc[-1]
     span = int(last["Year"] - first["Year"])
     cagr = ((float(last["GDP"]) / float(first["GDP"])) ** (1 / span) - 1) * 100 if span > 0 and float(first["GDP"]) > 0 and float(last["GDP"]) >= 0 else None
-    annual = group["GDP"].pct_change(fill_method=None) * 100
-    last_yoy = annual.iloc[-1] if len(annual) > 1 else None
+    last_yoy = latest_yoy_change(group)
     growth_rows.append({
         "Country / economy": str(last["Country Name"]),
         "Code": str(code),
