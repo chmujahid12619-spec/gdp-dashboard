@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from gdp_core import YEARS, csv_safe_export, get_gdp_data
+from gdp_core import YEARS, csv_safe_export, get_gdp_data, latest_yoy_change
 
 
 class GdpCoreTests(unittest.TestCase):
@@ -29,6 +29,14 @@ class GdpCoreTests(unittest.TestCase):
         self.assertEqual(len(result), 1)
         self.assertEqual(int(result.iloc[0]["Year"]), 1960)
         self.assertEqual(float(result.iloc[0]["GDP"]), 1000.0)
+
+    def test_yoy_requires_consecutive_observations_and_positive_base(self):
+        consecutive = pd.DataFrame({"Year": [2020, 2021], "GDP": [100.0, 110.0]})
+        self.assertAlmostEqual(latest_yoy_change(consecutive), 10.0)
+        gap = pd.DataFrame({"Year": [2019, 2021], "GDP": [100.0, 120.0]})
+        self.assertIsNone(latest_yoy_change(gap))
+        zero_base = pd.DataFrame({"Year": [2020, 2021], "GDP": [0.0, 120.0]})
+        self.assertIsNone(latest_yoy_change(zero_base))
 
     def test_missing_required_columns_raise_clear_error(self):
         with tempfile.TemporaryDirectory() as directory:
