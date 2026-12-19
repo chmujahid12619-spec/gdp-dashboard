@@ -19,7 +19,6 @@ def csv_safe_export(frame: pd.DataFrame) -> pd.DataFrame:
     return safe
 
 
-@st.cache_data
 def get_gdp_data(file_path: str, modified_time: float) -> pd.DataFrame:
     """Load and reshape the bundled World Bank CSV."""
     raw = pd.read_csv(file_path)
