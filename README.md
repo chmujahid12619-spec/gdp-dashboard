@@ -35,3 +35,7 @@ On Windows, activate the environment with `.venv\\Scripts\\activate`.
 
 ## Attribution
 Review the dataset's source metadata and license before redistributing it.
+
+## Growth methodology
+
+The latest year-over-year change is reported only when the two latest available observations are consecutive calendar years and the earlier GDP value is positive. A multi-year gap caused by missing data is not presented as annual growth. Period CAGR uses the actual elapsed year span between the first and latest observations.
