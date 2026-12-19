@@ -19,6 +19,22 @@ def csv_safe_export(frame: pd.DataFrame) -> pd.DataFrame:
     return safe
 
 
+
+def latest_yoy_change(group: pd.DataFrame) -> float | None:
+    """Return a true one-year change only when the two latest observations are consecutive."""
+    observed = group.dropna(subset=["GDP", "Year"]).sort_values("Year")
+    if len(observed) < 2:
+        return None
+    previous = observed.iloc[-2]
+    latest = observed.iloc[-1]
+    previous_year = int(previous["Year"])
+    latest_year = int(latest["Year"])
+    previous_gdp = float(previous["GDP"])
+    latest_gdp = float(latest["GDP"])
+    if latest_year - previous_year != 1 or previous_gdp <= 0:
+        return None
+    return (latest_gdp / previous_gdp - 1) * 100
+
 def get_gdp_data(file_path: str, modified_time: float) -> pd.DataFrame:
     """Load and reshape the bundled World Bank CSV."""
     raw = pd.read_csv(file_path)
