@@ -43,3 +43,7 @@ The latest year-over-year change is reported only when the two latest available 
 ## Commercial handover
 
 For technical due diligence, delivery boundaries, configuration requirements, and open production-readiness items, see the [Commercial technical handover](docs/COMMERCIAL_HANDOVER.md).
+
+## Security reporting
+
+For responsible vulnerability disclosure and secret-handling guidance, see [SECURITY.md](SECURITY.md).
