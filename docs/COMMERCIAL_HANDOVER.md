@@ -14,7 +14,7 @@ A Streamlit analytics dashboard for comparing GDP (current US$) series from the 
 GDP (current US$) is nominal and can change due to prices and exchange rates. Regional aggregates overlap with their member economies. Users should not interpret nominal dollar changes as real economic growth.
 
 ## Verification and licensing
-Automated Python tests, compile checks, and dependency auditing are configured in GitHub Actions. The repository includes Apache License 2.0 for the code. Confirm the World Bank dataset's applicable attribution and data-use terms separately before redistributing the bundled dataset.
+Automated Python tests, compile checks, and dependency auditing are configured in GitHub Actions. The repository is currently public and the code is under Apache License 2.0. This is not an exclusive proprietary codebase; do not promise exclusive rights in a sale. Confirm the World Bank dataset's applicable attribution and data-use terms separately before redistributing the bundled dataset.
 
 ## Commercial handover checklist
 - Agree on a data-refresh owner and update cadence.
