@@ -26,14 +26,11 @@ st.title("World GDP Dashboard")
 
 st.caption(
     "Explore the World Bank GDP (current US$) dataset bundled with this repository. "
-    "The included CSV covers 1960–2022; missing observations are not estimated."
+    "The available year range is read from the bundled CSV; missing observations are not estimated."
 )
 
 DATA_FILE = Path(__file__).parent / "data" / "gdp_data.csv"
-YEARS = [str(year) for year in range(1960, 2023)]
-
-
-from gdp_core import YEARS, csv_safe_export, get_gdp_data, latest_yoy_change
+from gdp_core import csv_safe_export, get_gdp_data, latest_yoy_change
 
 get_gdp_data = st.cache_data(get_gdp_data)
 

@@ -38,13 +38,19 @@ def latest_yoy_change(group: pd.DataFrame) -> float | None:
 def get_gdp_data(file_path: str, modified_time: float) -> pd.DataFrame:
     """Load and reshape the bundled World Bank CSV."""
     raw = pd.read_csv(file_path)
-    required = {"Country Name", "Country Code", *YEARS}
+    required = {"Country Name", "Country Code"}
     missing = required.difference(raw.columns)
     if missing:
         raise ValueError("GDP dataset is missing required columns: " + ", ".join(sorted(missing)))
+    year_columns = [
+        str(column) for column in raw.columns
+        if str(column).isdigit() and len(str(column)) == 4 and 1800 <= int(str(column)) <= 2200
+    ]
+    if not year_columns:
+        raise ValueError("GDP dataset does not contain any four-digit year columns.")
     data = raw.melt(
         id_vars=["Country Name", "Country Code"],
-        value_vars=YEARS,
+        value_vars=year_columns,
         var_name="Year",
         value_name="GDP",
     )
