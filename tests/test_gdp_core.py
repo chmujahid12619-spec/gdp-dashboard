@@ -45,6 +45,15 @@ class GdpCoreTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "missing required columns"):
                 get_gdp_data(str(path), path.stat().st_mtime)
 
+    def test_loads_new_year_columns_without_code_changes(self):
+        row = {"Country Name": "Exampleland", "Country Code": "EXM", "1960": "1000", "2023": "2500"}
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "gdp.csv"
+            pd.DataFrame([row]).to_csv(path, index=False)
+            result = get_gdp_data(str(path), path.stat().st_mtime)
+        self.assertEqual(sorted(result["Year"].astype(int).tolist()), [1960, 2023])
+        self.assertEqual(result.loc[result["Year"] == 2023, "GDP"].iloc[0], 2500.0)
+
 
 if __name__ == "__main__":
     unittest.main()
